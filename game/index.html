@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lanternkeep — 7 waves, 4 shadows, 1 light</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #05060d; height: 100%; overflow: hidden; }
+  body { font-family: "Trebuchet MS", Verdana, sans-serif; color: #f5e9c8; }
+  #wrap { position: relative; width: 960px; height: 600px; margin: 0 auto; top: 50%; transform: translateY(-50%); }
+  #game { display: block; width: 960px; height: 600px; background: #0a0d1c; border: 3px solid #3a2f5a; border-radius: 10px; }
+  #hud { position: absolute; left: 0; top: 0; width: 960px; height: 600px; pointer-events: none; }
+  .hud-top { position: absolute; top: 10px; font-weight: bold; text-shadow: 0 2px 4px #000; }
+  #wave { left: 16px; font-size: 22px; color: #9fd8ff; }
+  #wave small { display: block; font-size: 12px; color: #7fa8c9; letter-spacing: 2px; }
+  #score { left: 50%; transform: translateX(-50%); font-size: 34px; color: #ffe9a8; text-align: center; }
+  #score small { display: block; font-size: 12px; color: #c9a86a; letter-spacing: 3px; }
+  #lives { right: 16px; font-size: 26px; color: #ffb347; text-align: right; }
+  #lives small { display: block; font-size: 12px; color: #c98a4a; letter-spacing: 2px; }
+  #combo { position: absolute; left: 50%; top: 86px; transform: translateX(-50%); font-size: 20px; font-weight: bold; color: #ff9d5c; text-shadow: 0 2px 4px #000; }
+  #energybar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: 320px; height: 14px; border: 2px solid #6b5a2e; border-radius: 7px; background: #1a1408; }
+  #energyfill { height: 100%; width: 100%; border-radius: 5px; background: linear-gradient(90deg, #ff9d2e, #ffe066); }
+  #energylabel { position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); font-size: 12px; letter-spacing: 3px; color: #e8c96a; text-shadow: 0 1px 3px #000; }
+  #toast { position: absolute; left: 50%; top: 150px; transform: translateX(-50%); font-size: 26px; font-weight: bold; color: #ffe9a8; text-shadow: 0 2px 6px #000; text-align: center; }
+  .overlay { position: absolute; left: 0; top: 0; width: 960px; height: 600px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgba(5, 6, 13, 0.82); border-radius: 10px; }
+  .overlay h1 { font-size: 58px; margin: 0; color: #ffe9a8; text-shadow: 0 0 24px #ff9d2e, 0 3px 0 #000; letter-spacing: 2px; }
+  .overlay h2 { font-size: 34px; margin: 0 0 8px; color: #ffe9a8; text-shadow: 0 0 18px #ff9d2e, 0 2px 0 #000; }
+  .overlay p { font-size: 18px; margin: 6px 0; color: #d8cfae; max-width: 640px; line-height: 1.45; }
+  .overlay .big { font-size: 44px; color: #ffe9a8; font-weight: bold; margin: 8px 0; }
+  .overlay .key { display: inline-block; border: 2px solid #8a7a4a; border-radius: 6px; padding: 2px 10px; margin: 0 4px; color: #ffe9a8; background: #241d0e; font-weight: bold; }
+  .cards { display: flex; gap: 16px; margin-top: 14px; }
+  .card { width: 210px; border: 3px solid #6b5a2e; border-radius: 10px; background: #171208; padding: 14px 10px; cursor: pointer; pointer-events: auto; }
+  .card:hover { border-color: #ffe066; background: #241d0e; }
+  .card b { display: block; font-size: 19px; color: #ffe9a8; margin-bottom: 6px; }
+  .card span { font-size: 14px; color: #d8cfae; line-height: 1.35; }
+  .card i { display: block; font-size: 13px; color: #9fd8ff; margin-top: 8px; font-style: normal; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="960" height="600"></canvas>
+  <div id="hud">
+    <div class="hud-top" id="wave">WAVE 1<small>LANTERNKEEP</small></div>
+    <div class="hud-top" id="score">0<small>SCORE</small></div>
+    <div class="hud-top" id="lives">&#127880;&#127880;&#127880;<small>LANTERNS</small></div>
+    <div id="combo"></div>
+    <div id="toast"></div>
+    <div id="energylabel">LIGHT &#8212; CLICK OR SPACE TO PULSE</div>
+    <div id="energybar"><div id="energyfill"></div></div>
+  </div>
+  <div class="overlay" id="title-screen">
+    <h1>LANTERNKEEP</h1>
+    <p><b>7 waves, 4 shadow kinds, 1 light.</b> You are the keeper of the last lantern in the Hollow. Shadows hate your light &#8212; and your light can run out.</p>
+    <p>Move with <span class="key">W A S D</span> or <span class="key">arrows</span> &#8212; pulse your lantern with <span class="key">CLICK</span> or <span class="key">SPACE</span>. Kills close to you pay <b>+50%</b>. Gather embers to feed the flame.</p>
+    <p>Clear a wave, pick 1 of 3 blessings. Survive all 7 waves &#8212; then the night is yours.</p>
+    <p><span class="key">ENTER</span> or click to light the lantern</p>
+  </div>
+  <div class="overlay hidden" id="upgrade-screen">
+    <h2 id="upgrade-title">WAVE CLEARED</h2>
+    <p id="upgrade-sub">Choose a blessing &#8212; press 1, 2 or 3, or click a card.</p>
+    <div class="cards" id="upgrade-cards"></div>
+  </div>
+  <div class="overlay hidden" id="over-screen">
+    <h2>THE LIGHT GOES OUT</h2>
+    <p id="over-cause">A wisp touched your light.</p>
+    <div class="big" id="over-score">SCORE 0</div>
+    <p id="over-stats"></p>
+    <p>Press <span class="key">R</span> or click to kindle again</p>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
